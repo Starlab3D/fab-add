@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Fab-Add" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Fab-Add — Encyclopédie & Conseiller de Fabrication Additive</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --bg-card: #ffffff;
+      --bg-elevated: #eef2f7;
+      --bg-sidebar: rgba(255, 255, 255, 0.92);
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(6, 182, 212, 0.45);
+      --accent: #0891b2;
+      --accent-2: #2563eb;
+      --accent-hover: #0e7490;
+      --accent-soft: rgba(8, 145, 178, 0.10);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+      --shadow-hover: 0 12px 32px rgba(8, 145, 178, 0.14);
+      --radius: 16px;
+      --radius-sm: 11px;
+      --sidebar-w: 268px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b0f17;
+      --bg-card: rgba(18, 24, 38, 0.88);
+      --bg-elevated: rgba(30, 41, 59, 0.72);
+      --bg-sidebar: rgba(12, 17, 29, 0.94);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(6, 182, 212, 0.55);
+      --accent: #06b6d4;
+      --accent-2: #3b82f6;
+      --accent-hover: #22d3ee;
+      --accent-soft: rgba(6, 182, 212, 0.14);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.15);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+      --shadow-hover: 0 16px 38px rgba(6, 182, 212, 0.16);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    html[data-theme="dark"] body {
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(6, 182, 212, 0.12), transparent 38%),
+        radial-gradient(circle at 88% 8%, rgba(59, 130, 246, 0.10), transparent 36%);
+      background-attachment: fixed;
+    }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    .app { display: flex; min-height: 100vh; }
+
+    /* Sidebar Desktop */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg-sidebar);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      display: flex; flex-direction: column;
+      z-index: 30;
+    }
+    .brand {
+      padding: 20px 20px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(6, 182, 212, 0.35);
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.025em; }
+    .brand p { margin: 0; font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+    .nav-list { flex: 1; padding: 14px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 11px;
+      padding: 11px 14px; border-radius: var(--radius-sm);
+      background: transparent; border: 1px solid transparent;
+      color: var(--text-muted); font-size: 14px; font-weight: 600;
+      text-align: left; transition: all 0.18s ease;
+    }
+    .nav-btn:hover { background: var(--bg-elevated); color: var(--text); transform: translateX(2px); }
+    .nav-btn.active {
+      background: linear-gradient(90deg, var(--accent-soft), transparent);
+      color: var(--accent);
+      border-color: rgba(6, 182, 212, 0.28);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .sidebar-footer { padding: 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 14px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 600; border: 1px solid var(--border);
+      background: var(--bg-elevated); color: var(--text); transition: all 0.18s ease;
+    }
+    .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff; border-color: transparent; font-weight: 700;
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.28);
+    }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; }
+
+    /* Mobile Header & Bottom Nav */
+    .mobile-header {
+      display: none; position: sticky; top: 0; z-index: 30;
+      background: var(--bg-sidebar); backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      align-items: center; justify-content: space-between;
+    }
+    .mobile-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: var(--bg-sidebar); backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      justify-content: space-around; align-items: stretch;
+    }
+    .mobile-nav-btn {
+      background: transparent; border: none; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: 10px; font-weight: 600;
+      min-width: 48px; min-height: 44px; padding: 4px 6px; border-radius: 10px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .mobile-nav-btn.active { color: var(--accent); background: var(--accent-soft); }
+
+    /* Main Content */
+    .main { flex: 1; margin-left: var(--sidebar-w); padding: 28px 34px 70px; max-width: 100%; }
+    .container { max-width: 1260px; margin: 0 auto; }
+
+    .hero {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, #0b1120 0%, #0f172a 55%, #083344 100%);
+      color: #f8fafc; border-radius: 22px; padding: 34px 36px;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.32);
+      margin-bottom: 24px;
+    }
+    .hero::after {
+      content: ""; position: absolute; right: -80px; top: -80px;
+      width: 280px; height: 280px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.25), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(6, 182, 212, 0.16); color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      font-size: 12px; font-weight: 700; margin-bottom: 14px;
+    }
+    .hero h2 { margin: 0 0 10px; font-size: clamp(24px, 3vw, 34px); font-weight: 800; letter-spacing: -0.025em; }
+    .hero p { margin: 0 0 22px; color: #cbd5e1; max-width: 720px; font-size: 15px; }
+
+    .search-input, .select-input {
+      width: 100%; padding: 11px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg-elevated);
+      color: var(--text); font-size: 14px; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .search-input:focus, .select-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .hero .search-input {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(148, 163, 184, 0.28);
+      color: #ffffff; padding: 15px 18px; font-size: 15px;
+      backdrop-filter: blur(8px);
+    }
+    .hero .search-input::placeholder { color: #94a3b8; }
+
+    .section-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .section-header h2 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -0.025em; }
+    .section-header p { margin: 4px 0 0; font-size: 14px; color: var(--text-muted); }
+
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 12px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+    .card h3 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+
+    .stat-card { cursor: pointer; position: relative; overflow: hidden; }
+    .stat-num {
+      font-family: var(--mono);
+      font-size: 34px; font-weight: 800; line-height: 1;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .stat-label { font-size: 14px; font-weight: 700; margin-top: 6px; }
+    .stat-sub { font-size: 12px; color: var(--text-muted); }
+
+    .filters-bar {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 18px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 9px;
+      border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--bg-elevated); color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(6, 182, 212, 0.3); }
+    .badge-success { background: var(--success-soft); color: var(--success); border-color: rgba(16, 185, 129, 0.3); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); border-color: rgba(245, 158, 11, 0.3); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
+
+    .specs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .spec-box {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; font-size: 12px;
+    }
+    .spec-box span { display: block; color: var(--text-muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .spec-box strong { font-family: var(--mono); font-weight: 700; font-size: 12.5px; color: var(--text); }
+
+    /* Mini progress bars for filament metrics */
+    .meters { display: flex; flex-direction: column; gap: 6px; padding-top: 2px; }
+    .meter-row { display: grid; grid-template-columns: 78px 1fr; align-items: center; gap: 8px; font-size: 11px; color: var(--text-muted); }
+    .meter-track { height: 6px; border-radius: 999px; background: var(--bg-elevated); overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+    .meter-fill.green { background: linear-gradient(90deg, #10b981, #34d399); }
+    .meter-fill.amber { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+
+    .card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); }
+    .fav-btn {
+      background: transparent; border: none; font-size: 20px; line-height: 1;
+      color: var(--text-muted); padding: 2px 6px; border-radius: 8px; transition: transform 0.15s;
+    }
+    .fav-btn:hover { transform: scale(1.15); }
+    .fav-btn.active { color: #f59e0b; }
+
+    /* Tabs */
+    .tabs-row {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .tabs-row::-webkit-scrollbar { display: none; }
+    .tab-pill {
+      white-space: nowrap; padding: 10px 16px; min-height: 44px; border-radius: 999px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      font-size: 13px; font-weight: 600; color: var(--text-muted); transition: all 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .tab-pill:hover { border-color: var(--accent); color: var(--text); }
+    .tab-pill.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff; border-color: transparent;
+      box-shadow: 0 4px 12px rgba(6, 182, 212, 0.28);
+    }
+
+    /* Advisor Layout */
+    .advisor-layout { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+    .choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .choice-btn {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-elevated); font-size: 13px; font-weight: 600; text-align: left;
+      transition: all 0.15s ease;
+    }
+    .choice-btn:hover { border-color: var(--accent); }
+    .choice-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 10px; background: var(--bg-elevated);
+      border: 1px solid var(--border); font-size: 13px; font-weight: 600;
+    }
+
+    /* Checklist */
+    .check-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 12px 14px; min-height: 44px; border-radius: 10px; background: var(--bg-elevated);
+      border: 1px solid var(--border); font-size: 13.5px; cursor: pointer;
+    }
+    .check-item.done { opacity: 0.65; text-decoration: line-through; background: var(--success-soft); }
+    .check-item input { margin-top: 2px; width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--accent); }
+
+    /* Modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 60;
+      background: rgba(2, 6, 23, 0.76); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bg-card); border: 1px solid var(--border-strong);
+      border-radius: 18px; width: 100%; max-width: 840px; max-height: 90vh;
+      display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .modal-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .modal-header h3 { margin: 0; font-size: 18px; font-weight: 800; }
+    .modal-body { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Compare bar */
+    .compare-bar {
+      display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 50; background: #0f172a; color: #fff; border: 1px solid var(--accent);
+      padding: 10px 18px; border-radius: 999px; box-shadow: 0 12px 34px rgba(0, 0, 0, 0.48);
+      align-items: center; gap: 12px; font-size: 13px; font-weight: 600;
+    }
+    .compare-bar.open { display: flex; }
+
+    /* Toast */
+    .toast {
+      display: none; position: fixed; top: 18px; right: 18px; z-index: 80;
+      background: #0f172a; color: #fff; border: 1px solid var(--accent);
+      padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+    .toast.open { display: block; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--bg-elevated); font-weight: 700; }
+    td { font-family: var(--mono); font-size: 12.5px; }
+    td:first-child { font-family: inherit; }
+
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .advisor-layout { grid-template-columns: 1fr; }
+      .main { padding: 24px 24px 80px; }
+    }
+    @media (max-width: 820px) {
+      .sidebar { display: none; }
+      .mobile-header { display: flex; }
+      .mobile-nav { display: flex; }
+      .main { margin-left: 0; padding: 16px 14px calc(92px + env(safe-area-inset-bottom)); }
+      .compare-bar { bottom: calc(74px + env(safe-area-inset-bottom)); }
+      .hero { padding: 24px 18px; }
+    }
+    @media (max-width: 767px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .choice-grid { grid-template-columns: 1fr; }
+      .btn, .choice-btn, .fav-btn, .mobile-header .btn { min-height: 44px; min-width: 44px; }
+      .search-input, .select-input, .hero .search-input { font-size: 16px; min-height: 46px; }
+      .modal-overlay { align-items: flex-end; padding: 0; }
+      .modal {
+        max-width: 100%; width: 100%; max-height: 92vh;
+        border-radius: 20px 20px 0 0; border-bottom: none;
+      }
+      .modal-body { padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar Desktop -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4 6.5v11L12 22l8-4.5v-11L12 2z"></path>
+            <path d="M12 22V12"></path>
+            <path d="M20 6.5L12 12 4 6.5"></path>
+            <circle cx="12" cy="12" r="2" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1>Fab-Add</h1>
+          <p>Encyclopédie & Conseiller 3D</p>
+        </div>
+      </div>
+      <nav id="desktop-nav" class="nav-list"></nav>
+      <div class="sidebar-footer">
+        <button type="button" class="btn" id="btn-export-desktop">⬇ Exporter la base (JSON)</button>
+        <button type="button" class="btn" id="btn-theme-desktop">☀ Mode clair / sombre</button>
+      </div>
+    </aside>
+
+    <!-- Header Mobile -->
+    <header class="mobile-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="brand-icon" style="width:36px;height:36px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4 6.5v11L12 22l8-4.5v-11L12 2z"></path>
+            <path d="M12 22V12"></path>
+            <path d="M20 6.5L12 12 4 6.5"></path>
+          </svg>
+        </div>
+        <div>
+          <div style="font-weight:800;font-size:15px;">Fab-Add</div>
+          <div style="font-size:11px;color:var(--text-muted);">Fabrication Additive</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-sm" id="btn-export-mobile" title="Exporter JSON">⬇</button>
+        <button type="button" class="btn btn-sm" id="btn-theme-mobile" title="Thème">☀</button>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="main">
+      <div id="app-content" class="container"></div>
+    </main>
+
+    <!-- Bottom Nav Mobile -->
+    <nav id="mobile-nav" class="mobile-nav"></nav>
+  </div>
+
+  <!-- Compare Bar -->
+  <div id="compare-bar" class="compare-bar">
+    <span>Comparateur : <strong id="compare-count">0</strong>/3</span>
+    <button type="button" class="btn btn-primary btn-sm" id="btn-open-compare">Comparer</button>
+    <button type="button" class="btn btn-sm" id="btn-clear-compare" style="background:transparent;color:#fff;border-color:rgba(255,255,255,0.3);">✕</button>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal-overlay" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Détails</h3>
+        <button type="button" class="btn btn-sm" id="btn-close-modal">✕ Fermer</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+       * 1. BASE DE DONNÉES COMPLÈTE FAB-ADD
+       * ========================================================= */
+      const DB = {
+        filaments: [
+          { id: 'f-bambu-pla', name: 'PLA Basic', brand: 'Bambu Lab', material: 'PLA', difficulty: 'Facile', enclosure: false, hardened: false, hdt: 57, nozzle: '190–230 °C', bed: '35–55 °C', speed: '60–300 mm/s', cooling: '100 %', layer: '0.20 mm', infill: '15 % Gyroïde', walls: '2–3', drying: '55 °C / 8 h', budget: 'Moyen', tags: ['prototype', 'deco'], notes: 'Profil RFID AMS, très constant en diamètre (±0.03 mm), optimisé haute vitesse.' },
+          { id: 'f-prusa-pla', name: 'Prusament PLA', brand: 'Prusament', material: 'PLA', difficulty: 'Facile', enclosure: false, hardened: false, hdt: 55, nozzle: '205–220 °C', bed: '55–60 °C', speed: '40–180 mm/s', cooling: '100 %', layer: '0.16–0.20 mm', infill: '15 % Gyroïde', walls: '2–3', drying: '50 °C / 6 h', budget: 'Élevé', tags: ['prototype', 'deco'], notes: 'Tolérance ±0.02 mm vérifiable par QR code. Rendu esthétique irréprochable.' },
+          { id: 'f-esun-plaplus', name: 'PLA+', brand: 'eSUN', material: 'PLA+', difficulty: 'Facile', enclosure: false, hardened: false, hdt: 53, nozzle: '205–225 °C', bed: '50–60 °C', speed: '40–180 mm/s', cooling: '100 %', layer: '0.20 mm', infill: '20 % Gyroïde', walls: '3', drying: '50 °C / 6 h', budget: 'Éco', tags: ['prototype', 'mechanical', 'deco'], notes: 'Plus tenace que le PLA standard, excellent rapport qualité/prix.' },
+          { id: 'f-sunlu-plaplus', name: 'PLA+ 2.0', brand: 'Sunlu', material: 'PLA+', difficulty: 'Facile', enclosure: false, hardened: false, hdt: 54, nozzle: '200–225 °C', bed: '50–60 °C', speed: '50–250 mm/s', cooling: '100 %', layer: '0.20 mm', infill: '15 %', walls: '3', drying: '50 °C / 6 h', budget: 'Éco', tags: ['prototype', 'deco'], notes: 'Très fluide, idéal pour impression rapide quotidienne.' },
+          { id: 'f-elegoo-rapid-pla', name: 'Rapid PLA+', brand: 'Elegoo', material: 'PLA+', difficulty: 'Facile', enclosure: false, hardened: false, hdt: 56, nozzle: '200–230 °C', bed: '45–60 °C', speed: '100–350 mm/s', cooling: '100 %', layer: '0.20 mm', infill: '15 %', walls: '2–3', drying: '50 °C / 6 h', budget: 'Éco', tags: ['prototype'], notes: 'Formulé pour les imprimantes haute vitesse (Neptune, K1, Bambu).' },
+          { id: 'f-overture-matte', name: 'Matte PLA', brand: 'Overture', material: 'PLA', difficulty: 'Facile', enclosure: false, hardened: false, hdt: 55, nozzle: '190–220 °C', bed: '45–60 °C', speed: '40–150 mm/s', cooling: '100 %', layer: '0.16–0.20 mm', infill: '15 %', walls: '2–3', drying: '50 °C / 6 h', budget: 'Moyen', tags: ['deco'], notes: 'Finition mate qui masque efficacement les lignes de couches.' },
+          { id: 'f-eryone-silk', name: 'Silk PLA', brand: 'Eryone', material: 'Silk PLA', difficulty: 'Facile', enclosure: false, hardened: false, hdt: 54, nozzle: '200–220 °C', bed: '50–60 °C', speed: '35–70 mm/s', cooling: '100 %', layer: '0.16 mm', infill: '10–15 %', walls: '2–3', drying: '50 °C / 6 h', budget: 'Moyen', tags: ['deco'], notes: 'Rendu soyeux/métallisé. Imprimer les parois externes lentement pour la brillance.' },
+          { id: 'f-hatchbox-wood', name: 'Wood PLA', brand: 'Hatchbox', material: 'Wood PLA', difficulty: 'Intermédiaire', enclosure: false, hardened: true, hdt: 55, nozzle: '190–215 °C', bed: '50–60 °C', speed: '35–80 mm/s', cooling: '100 %', layer: '0.20 mm', infill: '15 %', walls: '2–3', drying: '50 °C / 6 h', budget: 'Moyen', tags: ['deco'], notes: 'Chargé de particules de bois. Buse 0.4 ou 0.6 mm acier recommandée.' },
+          { id: 'f-bambu-placf', name: 'PLA-CF', brand: 'Bambu Lab', material: 'PLA-CF', difficulty: 'Facile', enclosure: false, hardened: true, hdt: 58, nozzle: '210–240 °C', bed: '45–60 °C', speed: '50–200 mm/s', cooling: '100 %', layer: '0.20 mm', infill: '20 % Gyroïde', walls: '3–4', drying: '55 °C / 8 h', budget: 'Moyen', tags: ['mechanical', 'deco'], notes: 'Très rigide, finition mate exceptionnelle. Buse acier trempé obligatoire.' },
+          { id: 'f-poly-petg', name: 'PolyLite PETG', brand: 'Polymaker', material: 'PETG', difficulty: 'Facile', enclosure: false, hardened: false, hdt: 70, nozzle: '230–245 °C', bed: '70–85 °C', speed: '40–120 mm/s', cooling: '30–50 %', layer: '0.20 mm', infill: '25 % Gyroïde', walls: '3–4', drying: '65 °C / 6 h', budget: 'Moyen', tags: ['mechanical', 'outdoor', 'watertight'], notes: 'Bon compromis facilité/résistance, tient bien à l’humidité et aux chocs.' },
+          { id: 'f-anycubic-petg', name: 'High Speed PETG', brand: 'Anycubic', material: 'PETG', difficulty: 'Facile', enclosure: false, hardened: false, hdt: 70, nozzle: '230–255 °C', bed: '70–80 °C', speed: '60–200 mm/s', cooling: '30–50 %', layer: '0.20 mm', infill: '20 %', walls: '3–4', drying: '65 °C / 6 h', budget: 'Éco', tags: ['mechanical', 'outdoor', 'watertight'], notes: 'Excellente étanchéité et fluidité pour impressions rapides.' },
+          { id: 'f-bambu-petgcf', name: 'PETG-CF', brand: 'Bambu Lab', material: 'PETG-CF', difficulty: 'Intermédiaire', enclosure: false, hardened: true, hdt: 75, nozzle: '240–270 °C', bed: '70–85 °C', speed: '50–150 mm/s', cooling: '20–40 %', layer: '0.20 mm', infill: '25–35 %', walls: '4', drying: '65 °C / 8 h', budget: 'Moyen', tags: ['mechanical', 'outdoor', 'watertight'], notes: 'Moins de stringing que le PETG pur, très bel aspect mat et bonne rigidité.' },
+          { id: 'f-colorfabb-petg', name: 'PETG Economy', brand: 'ColorFabb', material: 'PETG', difficulty: 'Facile', enclosure: false, hardened: false, hdt: 72, nozzle: '235–255 °C', bed: '75–85 °C', speed: '40–100 mm/s', cooling: '30–50 %', layer: '0.20 mm', infill: '25 %', walls: '3–4', drying: '65 °C / 6 h', budget: 'Moyen', tags: ['mechanical', 'watertight'], notes: 'Production européenne régulière, bonne stabilité dimensionnelle.' },
+          { id: 'f-esun-absplus', name: 'ABS+', brand: 'eSUN', material: 'ABS', difficulty: 'Intermédiaire', enclosure: true, hardened: false, hdt: 95, nozzle: '240–265 °C', bed: '90–110 °C', speed: '40–150 mm/s', cooling: '0–25 %', layer: '0.20 mm', infill: '25–35 %', walls: '4', drying: '65 °C / 6 h', budget: 'Éco', tags: ['mechanical', 'hightemp'], notes: 'Retrait réduit vs ABS pur. Enceinte fermée et Brim 8 mm conseillés.' },
+          { id: 'f-creality-abs', name: 'Hyper ABS', brand: 'Creality', material: 'ABS', difficulty: 'Intermédiaire', enclosure: true, hardened: false, hdt: 96, nozzle: '240–270 °C', bed: '95–110 °C', speed: '60–220 mm/s', cooling: '0–20 %', layer: '0.20 mm', infill: '25 %', walls: '4', drying: '65 °C / 6 h', budget: 'Éco', tags: ['mechanical', 'hightemp'], notes: 'ABS haute fluidité conçu pour les CoreXY fermées.' },
+          { id: 'f-poly-asa', name: 'PolyLite ASA', brand: 'Polymaker', material: 'ASA', difficulty: 'Intermédiaire', enclosure: true, hardened: false, hdt: 98, nozzle: '245–265 °C', bed: '90–105 °C', speed: '40–140 mm/s', cooling: '0–20 %', layer: '0.20 mm', infill: '25–35 %', walls: '4', drying: '65 °C / 8 h', budget: 'Moyen', tags: ['outdoor', 'mechanical', 'hightemp', 'watertight'], notes: 'Référence absolue pour l’extérieur : résiste aux UV, pluie et chaleur.' },
+          { id: 'f-filla-asa', name: 'ASA Extrafill', brand: 'Fillamentum', material: 'ASA', difficulty: 'Intermédiaire', enclosure: true, hardened: false, hdt: 96, nozzle: '240–260 °C', bed: '95–110 °C', speed: '40–110 mm/s', cooling: '0–20 %', layer: '0.20 mm', infill: '25 %', walls: '4', drying: '65 °C / 6 h', budget: 'Élevé', tags: ['outdoor', 'mechanical'], notes: 'Excellente tenue couleur en extérieur et très bel état de surface.' },
+          { id: 'f-spectrum-asa', name: 'ASA 275', brand: 'Spectrum', material: 'ASA', difficulty: 'Intermédiaire', enclosure: true, hardened: false, hdt: 95, nozzle: '245–265 °C', bed: '90–105 °C', speed: '40–130 mm/s', cooling: '0–20 %', layer: '0.20 mm', infill: '25 %', walls: '4', drying: '65 °C / 6 h', budget: 'Moyen', tags: ['outdoor', 'mechanical'], notes: 'Spécialement modifié pour limiter le warping.' },
+          { id: 'f-sunlu-tpu95', name: 'TPU 95A', brand: 'Sunlu', material: 'TPU 95A', difficulty: 'Intermédiaire', enclosure: false, hardened: false, hdt: 65, nozzle: '210–230 °C', bed: '30–50 °C', speed: '20–45 mm/s', cooling: '50–100 %', layer: '0.20 mm', infill: '15–25 % Gyroïde', walls: '3', drying: '55 °C / 8 h', budget: 'Éco', tags: ['flexible', 'watertight'], notes: 'Direct Drive conseillé. Utiliser de la colle bâton pour faciliter le décollage.' },
+          { id: 'f-fiber-tpu85', name: 'FiberFlex 40D / TPU 85A', brand: 'Fiberlogy', material: 'TPU 85A', difficulty: 'Avancé', enclosure: false, hardened: false, hdt: 60, nozzle: '220–240 °C', bed: '30–50 °C', speed: '15–30 mm/s', cooling: '50–80 %', layer: '0.20–0.24 mm', infill: '15–30 %', walls: '3', drying: '55 °C / 8 h', budget: 'Élevé', tags: ['flexible'], notes: 'Très souple (joints, amortisseurs). Désactiver presque totalement la rétraction.' },
+          { id: 'f-poly-pa6cf', name: 'PolyMide PA6-CF', brand: 'Polymaker', material: 'PA6-CF', difficulty: 'Avancé', enclosure: true, hardened: true, hdt: 215, nozzle: '280–300 °C', bed: '40–60 °C', speed: '30–70 mm/s', cooling: '0–15 %', layer: '0.20 mm', infill: '30–50 %', walls: '4–5', drying: '80 °C / 8 h', budget: 'Élevé', tags: ['mechanical', 'hightemp'], notes: 'Rigidité exceptionnelle. Technologie Warp-Free, buse acier trempé obligatoire.' },
+          { id: 'f-raise-pa12cf', name: 'PA12 CF+', brand: 'Raise3D', material: 'PA12-CF', difficulty: 'Avancé', enclosure: true, hardened: true, hdt: 155, nozzle: '280–300 °C', bed: '80–100 °C', speed: '30–80 mm/s', cooling: '0–15 %', layer: '0.20 mm', infill: '30–50 %', walls: '4–5', drying: '80 °C / 12 h', budget: 'Élevé', tags: ['mechanical', 'hightemp'], notes: 'Composite industriel de haute précision. Séchage rigoureux indispensable.' },
+          { id: 'f-prusa-pc', name: 'PC Blend', brand: 'Prusament', material: 'PC', difficulty: 'Avancé', enclosure: true, hardened: false, hdt: 113, nozzle: '270–285 °C', bed: '100–115 °C', speed: '35–90 mm/s', cooling: '0–20 %', layer: '0.20 mm', infill: '30–40 %', walls: '4', drying: '70 °C / 6 h', budget: 'Élevé', tags: ['mechanical', 'hightemp'], notes: 'Très haute résistance aux chocs et chaleur. Colle bâton recommandée sur PEI.' },
+          { id: 'f-qidi-pcfr', name: 'PC-FR (Ignifugé)', brand: 'Qidi', material: 'PC-FR', difficulty: 'Avancé', enclosure: true, hardened: false, hdt: 120, nozzle: '275–295 °C', bed: '100–115 °C', speed: '30–70 mm/s', cooling: '0–15 %', layer: '0.20 mm', infill: '30 %', walls: '4', drying: '75 °C / 8 h', budget: 'Élevé', tags: ['mechanical', 'hightemp'], notes: 'Polycarbonate retardateur de flamme (UL94 V-0) pour boîtiers électriques.' },
+          { id: 'f-form-pva', name: 'AquaSolve PVA', brand: 'Formfutura', material: 'PVA', difficulty: 'Intermédiaire', enclosure: false, hardened: false, hdt: 60, nozzle: '190–215 °C', bed: '45–60 °C', speed: '20–45 mm/s', cooling: '100 %', layer: '0.20 mm', infill: 'Supports', walls: '2', drying: '50 °C / 6 h', budget: 'Élevé', tags: [], notes: 'Filament de support soluble dans l’eau tiède (double extrusion PLA/PETG).' },
+          { id: 'f-fiber-hips', name: 'HIPS', brand: 'Fiberlogy', material: 'HIPS', difficulty: 'Intermédiaire', enclosure: true, hardened: false, hdt: 90, nozzle: '230–250 °C', bed: '90–105 °C', speed: '35–80 mm/s', cooling: '0–20 %', layer: '0.20 mm', infill: '20 %', walls: '3', drying: '60 °C / 6 h', budget: 'Moyen', tags: ['prototype'], notes: 'Support soluble dans le D-Limonène pour ABS/ASA.' },
+          { id: 'f-basf-pp', name: 'Ultrafuse PP', brand: 'BASF Forward AM', material: 'PP', difficulty: 'Avancé', enclosure: true, hardened: false, hdt: 100, nozzle: '220–245 °C', bed: '70–95 °C', speed: '25–60 mm/s', cooling: '0–30 %', layer: '0.20 mm', infill: '25 %', walls: '3–4', drying: '50 °C / 4 h', budget: 'Élevé', tags: ['mechanical', 'watertight'], notes: 'Charnières vivantes, ultra-léger, excellente tenue chimique. Ruban PP requis sur le plateau.' },
+          { id: 'f-bambu-ppscf', name: 'PPS-CF', brand: 'Bambu Lab', material: 'PPS-CF', difficulty: 'Avancé', enclosure: true, hardened: true, hdt: 250, nozzle: '310–340 °C', bed: '100–120 °C', speed: '30–80 mm/s', cooling: '0 %', layer: '0.20 mm', infill: '30–50 %', walls: '4–5', drying: '100 °C / 8 h', budget: 'Élevé', tags: ['mechanical', 'hightemp'], notes: 'Résistance thermique et chimique extrême (proche PEEK à coût réduit).' },
+          { id: 'f-kimya-peek', name: 'PEEK / PEKK-A', brand: 'Kimya', material: 'PEEK / PEKK', difficulty: 'Avancé', enclosure: true, hardened: true, hdt: 220, nozzle: '360–400 °C', bed: '130–160 °C', speed: '20–45 mm/s', cooling: '0 %', layer: '0.20 mm', infill: '40–60 %', walls: '5', drying: '120 °C / 12 h', budget: 'Élevé', tags: ['mechanical', 'hightemp'], notes: 'Polymère aérospatial exigeant une imprimante industrielle à chambre chauffée active.' }
+        ],
+
+        printers: [
+          { id: 'p-bambu-x1c', name: 'Bambu Lab X1-Carbon', brand: 'Bambu Lab', tech: 'FDM (CoreXY)', enclosure: true, volume: '256 × 256 × 256 mm', maxNozzle: '300 °C', maxBed: '110 °C', leveling: 'Auto (LiDAR)', usage: 'Pro / Atelier', notes: 'Très rapide, multi-couleurs jusqu’à 16 avec AMS, buse acier trempé.' },
+          { id: 'p-bambu-p1s', name: 'Bambu Lab P1S', brand: 'Bambu Lab', tech: 'FDM (CoreXY)', enclosure: true, volume: '256 × 256 × 256 mm', maxNozzle: '300 °C', maxBed: '100 °C', leveling: 'Automatique', usage: 'Polyvalente', notes: 'Excellent rapport qualité/prix en CoreXY fermée, compatible AMS.' },
+          { id: 'p-bambu-a1', name: 'Bambu Lab A1', brand: 'Bambu Lab', tech: 'FDM (Cartésienne)', enclosure: false, volume: '256 × 256 × 256 mm', maxNozzle: '300 °C', maxBed: '100 °C', leveling: 'Auto complet', usage: 'Débutant', notes: 'Silencieuse, buses à changement rapide, idéale PLA/PETG/TPU.' },
+          { id: 'p-bambu-a1m', name: 'Bambu Lab A1 Mini', brand: 'Bambu Lab', tech: 'FDM (Cartésienne)', enclosure: false, volume: '180 × 180 × 180 mm', maxNozzle: '300 °C', maxBed: '80 °C', leveling: 'Auto complet', usage: 'Débutant', notes: 'Compacte et très accessible, compatible AMS Lite (4 couleurs).' },
+          { id: 'p-prusa-mk4s', name: 'Prusa MK4S', brand: 'Prusa', tech: 'FDM (Cartésienne)', enclosure: false, volume: '250 × 210 × 220 mm', maxNozzle: '290 °C', maxBed: '120 °C', leveling: 'Loadcell intégré', usage: 'Pro / Atelier', notes: 'Fiabilité et réparabilité exemplaires, open-source.' },
+          { id: 'p-prusa-xl', name: 'Prusa XL (5 têtes)', brand: 'Prusa', tech: 'FDM (CoreXY)', enclosure: false, volume: '360 × 360 × 360 mm', maxNozzle: '290 °C', maxBed: '120 °C', leveling: 'Auto segmenté', usage: 'Pro / Atelier', notes: 'Changeur d’outils multi-matériaux sans purge.' },
+          { id: 'p-prusa-coreone', name: 'Prusa CORE One', brand: 'Prusa', tech: 'FDM (CoreXY)', enclosure: true, volume: '250 × 220 × 270 mm', maxNozzle: '290 °C', maxBed: '120 °C', leveling: 'Loadcell intégré', usage: 'Pro / Atelier', notes: 'CoreXY fermée avec gestion thermique active.' },
+          { id: 'p-raise-pro3', name: 'Raise3D Pro3', brand: 'Raise3D', tech: 'FDM (CoreXY)', enclosure: true, volume: '300 × 300 × 300 mm', maxNozzle: '300 °C', maxBed: '120 °C', leveling: 'Sonde inductive', usage: 'Industriel', notes: 'Double extrudeur relevable, filtre HEPA, production 24/7.' },
+          { id: 'p-raise-pro3p', name: 'Raise3D Pro3 Plus', brand: 'Raise3D', tech: 'FDM (CoreXY)', enclosure: true, volume: '300 × 300 × 605 mm', maxNozzle: '300 °C', maxBed: '120 °C', leveling: 'Sonde inductive', usage: 'Industriel', notes: 'Version grand volume en Z de la Pro3 pour pièces hautes.' },
+          { id: 'p-raise-e2', name: 'Raise3D E2 (IDEX)', brand: 'Raise3D', tech: 'FDM (IDEX)', enclosure: true, volume: '330 × 240 × 240 mm', maxNozzle: '300 °C', maxBed: '110 °C', leveling: 'Sonde inductive', usage: 'Pro / Atelier', notes: 'Mode Miroir et Duplication pour doubler la productivité.' },
+          { id: 'p-creality-k1c', name: 'Creality K1C', brand: 'Creality', tech: 'FDM (CoreXY)', enclosure: true, volume: '220 × 220 × 250 mm', maxNozzle: '300 °C', maxBed: '100 °C', leveling: 'Automatique', usage: 'Polyvalente', notes: 'Prête pour les filaments chargés carbone (CF), buse Unicorn.' },
+          { id: 'p-creality-k2p', name: 'Creality K2 Plus', brand: 'Creality', tech: 'FDM (CoreXY)', enclosure: true, volume: '350 × 350 × 350 mm', maxNozzle: '350 °C', maxBed: '120 °C', leveling: 'Auto multi-points', usage: 'Pro / Atelier', notes: 'Grand volume 350 mm³, chambre chauffée 60 °C, multi-couleurs CFS.' },
+          { id: 'p-creality-e3v3', name: 'Creality Ender-3 V3', brand: 'Creality', tech: 'FDM (Cartésienne)', enclosure: false, volume: '220 × 220 × 250 mm', maxNozzle: '300 °C', maxBed: '110 °C', leveling: 'Automatique', usage: 'Débutant', notes: 'Cinématique CoreXZ rapide et très abordable.' },
+          { id: 'p-qidi-plus4', name: 'Qidi Plus 4', brand: 'Qidi Tech', tech: 'FDM (CoreXY)', enclosure: true, volume: '305 × 305 × 280 mm', maxNozzle: '370 °C', maxBed: '120 °C', leveling: 'Automatique', usage: 'Pro / Atelier', notes: 'Chambre activement chauffée 65 °C, buse 370 °C pour PPS-CF/PA/PC.' },
+          { id: 'p-voron-24', name: 'Voron 2.4 R2', brand: 'Voron', tech: 'FDM (CoreXY)', enclosure: true, volume: '250 / 300 / 350 mm³', maxNozzle: '300+ °C', maxBed: '120 °C', leveling: 'Quad Gantry', usage: 'Pro / Atelier', notes: 'Open-source hautes performances, spécialisée ABS/ASA.' },
+          { id: 'p-ultimaker-s7', name: 'UltiMaker S7', brand: 'UltiMaker', tech: 'FDM (Cartésienne)', enclosure: true, volume: '330 × 240 × 300 mm', maxNozzle: '280 °C', maxBed: '140 °C', leveling: 'Auto inductif', usage: 'Industriel', notes: 'Double extrusion, Print Cores interchangeables, filtration EPA.' },
+          { id: 'p-flash-ad5mp', name: 'Flashforge Adventurer 5M Pro', brand: 'Flashforge', tech: 'FDM (CoreXY)', enclosure: true, volume: '220 × 220 × 220 mm', maxNozzle: '280 °C', maxBed: '110 °C', leveling: 'Automatique', usage: 'Débutant', notes: 'Fermée avec double filtration HEPA/charbon, parfaite en bureau/école.' },
+          { id: 'p-form-4', name: 'Formlabs Form 4', brand: 'Formlabs', tech: 'SLA / MSLA (Résine)', enclosure: true, volume: '200 × 125 × 210 mm', maxNozzle: 'N/A (405 nm)', maxBed: 'Cuve chauffée', leveling: 'Auto', usage: 'Industriel', notes: 'Précision chirurgicale, large catalogue de résines techniques.' },
+          { id: 'p-elegoo-saturn4', name: 'Elegoo Saturn 4 Ultra', brand: 'Elegoo', tech: 'SLA / MSLA (Résine)', enclosure: true, volume: '218 × 122 × 220 mm', maxNozzle: 'N/A (LCD 12K)', maxBed: 'Auto', leveling: 'Auto Tilt', usage: 'Pro / Atelier', notes: 'Bac basculant rapide, résolution 12K pour figurines et détails fins.' },
+          { id: 'p-anycubic-m7p', name: 'Anycubic Photon Mono M7 Pro', brand: 'Anycubic', tech: 'SLA / MSLA (Résine)', enclosure: true, volume: '223 × 126 × 230 mm', maxNozzle: 'N/A (LCD 14K)', maxBed: 'Cuve chauffée', leveling: 'Auto', usage: 'Pro / Atelier', notes: 'Chauffage automatique de la résine et remplissage auto.' },
+          { id: 'p-phrozen-mega8k', name: 'Phrozen Sonic Mega 8K S', brand: 'Phrozen', tech: 'SLA / MSLA (Résine)', enclosure: true, volume: '330 × 185 × 300 mm', maxNozzle: 'N/A (LCD 8K)', maxBed: 'Plateau perforé', leveling: 'Usine', usage: 'Industriel', notes: 'Très grand volume résine pour maquettes architecturales.' },
+          { id: 'p-form-fuse1p', name: 'Formlabs Fuse 1+ 30W', brand: 'Formlabs', tech: 'SLS (Poudre)', enclosure: true, volume: '165 × 165 × 300 mm', maxNozzle: 'Laser 30W', maxBed: 'Chambre chauffée', leveling: 'Racleur auto', usage: 'Industriel', notes: 'Pièces PA12/PA11/TPU sans supports, résistance isotrope.' },
+          { id: 'p-sinterit-lisa', name: 'Sinterit Lisa Pro', brand: 'Sinterit', tech: 'SLS (Poudre)', enclosure: true, volume: '150 × 200 × 260 mm', maxNozzle: 'Laser IR 5W', maxBed: 'Chambre azote', leveling: 'Auto', usage: 'Industriel', notes: 'SLS de bureau compact avec atmosphère inerte.' },
+          { id: 'p-hp-mjf5200', name: 'HP Jet Fusion 5200', brand: 'HP', tech: 'MJF (Poudre)', enclosure: true, volume: '380 × 284 × 380 mm', maxNozzle: 'Têtes IR', maxBed: 'Industriel', leveling: 'Auto', usage: 'Industriel', notes: 'Production série industrielle ultra-rapide en PA12/PA11/TPU.' }
+        ],
+
+        slicers: [
+          {
+            id: 's-bambu', name: 'Bambu Studio', type: 'Slicer FDM', badge: 'Bambu Lab',
+            tabs: {
+              'Paramètres clés': ['Hauteur de couche : 0.20 mm (Standard), 0.12 mm (Fin), 0.28 mm (Rapide).', 'Boucles de paroi : 2 (déco) à 4–5 (pièce mécanique).', 'Remplissage : 15 % Gyroïde (évite le frottement de buse).', '1re couche : 40–50 mm/s pour une adhérence fiable.'],
+              'Supports & Coutures': ['Privilégiez « Arbre (auto) / Tree Slim » : moins de matière et retrait facile.', 'Distance Z supérieure : 0.20 mm (1 hauteur de couche).', 'Activez « Couture écharpe / Scarf Joint » pour masquer la couture sur les cylindres.'],
+              'Calibration': ['Utilisez l’onglet Calibration intégré : Pressure Advance (K-factor) et Flow Rate.', 'Enregistrez un profil dédié pour chaque marque de filament tierce.']
+            }
+          },
+          {
+            id: 's-orca', name: 'OrcaSlicer', type: 'Slicer FDM', badge: 'Multi-marques',
+            tabs: {
+              'Paramètres clés': ['Compatible Klipper, Marlin, Bambu, Voron, Creality, Prusa.', 'Utilisez « X-Y Hole Compensation » (+0.05 à +0.15 mm) pour des alésages précis.'],
+              'Calibration': ['Menu Calibration complet intégré : Tour de température, Flow Pass 1 & 2, Pressure Advance, VFA et Rétraction.'],
+              'Bonnes pratiques': ['Limitez le « Débit volumétrique max » (15–21 mm³/s PLA, 10–14 mm³/s PETG) pour éviter la sous-extrusion.']
+            }
+          },
+          {
+            id: 's-prusa', name: 'PrusaSlicer', type: 'Slicer FDM', badge: 'Open-Source',
+            tabs: {
+              'Paramètres clés': ['Passez en mode Avancé / Expert en haut à droite.', 'Utilisez les modificateurs de maillage pour renforcer localement une zone de vis.'],
+              'Supports & Outils': ['Utilisez les supports « Organiques » pour un retrait très propre.', 'Raccourci « C » pour couper une grande pièce avec goupilles automatiques.']
+            }
+          },
+          {
+            id: 's-ideamaker', name: 'ideaMaker', type: 'Slicer FDM', badge: 'Raise3D',
+            tabs: {
+              'Paramètres clés': ['Slicer officiel Raise3D, compatible FDM tierces.', 'En double extrusion, utilisez « Wipe Tower » ou « Wipe Wall » pour éviter les coulures.'],
+              'Astuces': ['Appliquez des textures procédurales sur les parois extérieures.', 'Utilisez « Per-Layer Settings » pour changer les paramètres à une hauteur Z donnée.']
+            }
+          },
+          {
+            id: 's-cura', name: 'UltiMaker Cura', type: 'Slicer FDM', badge: 'Universel',
+            tabs: {
+              'Paramètres clés': ['Épaisseur de paroi = multiple de la buse (ex. 1.2 mm pour 3 parois en 0.4 mm).', 'Installez l’extension « Settings Guide » depuis le Marketplace.'],
+              'Supports & Modes': ['Supports « Tree » disponibles.', 'Mode « Spiralize Outer Contour / Vase » pour des contenants sans couture.']
+            }
+          },
+          {
+            id: 's-resin', name: 'Lychee / Chitubox', type: 'Slicer Résine', badge: 'SLA / MSLA',
+            tabs: {
+              'Paramètres clés': ['Inclinez la pièce entre 30° et 45° pour limiter la succion.', 'Évidez (2–3 mm) et ajoutez OBLIGATOIREMENT 2 trous de drainage côté plateau.'],
+              'Exposition': ['Couches de base : 4–6 couches à 25–35 s.', 'Couches normales (50 µm) : 2.0–3.2 s (calibrer avec Cones of Calibration).'],
+              'Sécurité': ['Gants nitrile, masque COV et lavage IPA avant cure UV.']
+            }
+          },
+          {
+            id: 's-cad', name: 'CAO (Inventor / Fusion / Onshape)', type: 'Conception', badge: 'Export STEP/3MF',
+            tabs: {
+              'Règles de conception': ['Orientez les efforts mécaniques dans le plan XY (sens des couches).', 'Prévoyez +0.2 mm de jeu pour un emboîtement serré, +0.3 à +0.4 mm pour du glissement.'],
+              'Export': ['Privilégiez toujours le format STEP (.step) ou 3MF au lieu du STL pour conserver des courbes parfaitement lisses.']
+            }
+          }
+        ],
+
+        troubleshoot: [
+          {
+            id: 't-warping', title: 'Warping (Décollement des coins)', severity: 'Élevée', tags: ['ABS', 'ASA', 'PA'],
+            causes: ['Refroidissement trop rapide / courants d’air.', 'Plateau sale ou température trop basse.'],
+            steps: ['Laver le plateau à l’eau chaude + liquide vaisselle puis IPA.', 'Augmenter la température plateau de +5 à +10 °C.', 'Ajouter un Brim de 6 à 10 mm.', 'Couper le ventilateur sur les 3–5 premières couches.', 'Fermer l’enceinte et préchauffer 15 min.']
+          },
+          {
+            id: 't-stringing', title: 'Stringing (Cheveux d’ange / fils fins)', severity: 'Moyenne', tags: ['PETG', 'TPU', 'Humidité'],
+            causes: ['Filament humide.', 'Température buse trop élevée ou rétraction insuffisante.'],
+            steps: ['Sécher la bobine (PLA 55 °C, PETG 65 °C, PA 80 °C pendant 6–8 h).', 'Baisser la température de la buse de -5 à -10 °C.', 'Régler la rétraction (Direct Drive : 0.6–1.2 mm à 40 mm/s).', 'Activer « Avoid crossing walls ».']
+          },
+          {
+            id: 't-underext', title: 'Sous-extrusion (Trous / couches faibles)', severity: 'Élevée', tags: ['Buse', 'Débit'],
+            causes: ['Buse partiellement bouchée.', 'Vitesse volumétrique supérieure à la fonte de la buse.'],
+            steps: ['Faire un Cold Pull pour nettoyer la buse.', 'Vérifier que la bobine tourne librement.', 'Réduire la vitesse / débit volumétrique max de 20 %.', 'Augmenter légèrement le Flow Ratio (+2 à +4 %).']
+          },
+          {
+            id: 't-firstlayer', title: 'Première couche qui ne colle pas', severity: 'Élevée', tags: ['Z-Offset', 'Plateau'],
+            causes: ['Buse trop haute (Z-Offset).', 'Plateau gras ou vitesse 1re couche trop rapide.'],
+            steps: ['Nettoyer le plateau à l’eau savonneuse et IPA.', 'Abaisser légèrement le Z-Offset (-0.02 à -0.05 mm).', 'Réduire la vitesse 1re couche à 35–45 mm/s.', 'Vérifier la compatibilité adhésif/plateau (colle sur PEI lisse pour PETG/TPU).']
+          },
+          {
+            id: 't-delam', title: 'Délamination (Couches qui se séparent)', severity: 'Élevée', tags: ['ABS', 'PA', 'Refroidissement'],
+            causes: ['Ventilation trop forte.', 'Température d’impression trop basse.'],
+            steps: ['Réduire fortement la ventilation (0–20 % pour ABS/ASA/PA/PC).', 'Augmenter la température de buse de +5 à +10 °C.', 'Réduire la hauteur de couche (max 50–60 % du Ø buse).']
+          },
+          {
+            id: 't-blobs', title: 'Blobs / Zits (Petits boutons en surface)', severity: 'Faible', tags: ['Couture', 'Pressure Advance'],
+            causes: ['Points de départ/arrêt de couture alignés ou pression mal compensée.'],
+            steps: ['Calibrer le Pressure Advance / Linear Advance.', 'Activer « Scarf Joint Seam » (couture écharpe) dans le slicer.', 'Sécher le filament s’il y a des crépitements.']
+          },
+          {
+            id: 't-elephant', title: 'Pied d’éléphant (Base élargie)', severity: 'Faible', tags: ['Z-Offset', 'Dimensions'],
+            causes: ['Première couche trop écrasée ou plateau trop chaud.'],
+            steps: ['Activer « Elephant foot compensation » (0.15 à 0.25 mm).', 'Relever légèrement le Z-Offset (+0.02 mm).', 'Baisser la température du plateau de -5 °C.']
+          }
+        ]
+      };
+
+      /* =========================================================
+       * 2. ÉTAT & PERSISTANCE
+       * ========================================================= */
+      function loadJSON(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val ? JSON.parse(val) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      const state = {
+        tab: 'dashboard',
+        globalSearch: '',
+        favorites: loadJSON('fabadd_favs', []),
+        checkedTips: loadJSON('fabadd_checks', {}),
+        compareIds: [],
+        fFilter: { search: '', material: 'Tous', brand: 'Tous', difficulty: 'Tous', enclosure: 'Tous' },
+        pFilter: { search: '', tech: 'Tous', brand: 'Tous', enclosure: 'Tous' },
+        activeSlicerId: 's-bambu',
+        activeSlicerTab: 'Paramètres clés',
+        advisor: {
+          goal: 'mechanical',
+          budget: 'Tous',
+          enclosure: true,
+          hardened: false
+        }
+      };
+
+      const NAV = [
+        { id: 'dashboard', label: 'Accueil', icon: '🏠' },
+        { id: 'advisor', label: 'Conseiller', icon: '✨' },
+        { id: 'filaments', label: 'Filaments', icon: '🧵' },
+        { id: 'printers', label: 'Imprimantes', icon: '🖨️' },
+        { id: 'slicers', label: 'Logiciels', icon: '🧩' },
+        { id: 'troubleshoot', label: 'Dépannage', icon: '🔧' }
+      ];
+
+      /* =========================================================
+       * 3. UTILITAIRES UI
+       * ========================================================= */
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('open');
+        clearTimeout(window.__fabaddToast);
+        window.__fabaddToast = setTimeout(() => el.classList.remove('open'), 2600);
+      }
+
+      function initTheme() {
+        const saved = localStorage.getItem('fabadd_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+
+      function toggleTheme() {
+        const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', cur);
+        localStorage.setItem('fabadd_theme', cur);
+        toast(cur === 'dark' ? 'Mode sombre activé' : 'Mode clair activé');
+      }
+
+      function isFav(id) {
+        return state.favorites.includes(id);
+      }
+
+      function toggleFav(id, label) {
+        const idx = state.favorites.indexOf(id);
+        if (idx >= 0) {
+          state.favorites.splice(idx, 1);
+          toast('Retiré des favoris : ' + label);
+        } else {
+          state.favorites.push(id);
+          toast('Ajouté aux favoris : ' + label);
+        }
+        try { localStorage.setItem('fabadd_favs', JSON.stringify(state.favorites)); } catch (e) {}
+        render();
+      }
+
+      function exportJSON() {
+        try {
+          const payload = { app: 'Fab-Add', exportedAt: new Date().toISOString(), favorites: state.favorites, database: DB };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'fab-add-database.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          toast('Base Fab-Add exportée en JSON');
+        } catch (e) {
+          toast('Impossible d’exporter le JSON');
+        }
+      }
+
+      function openModal(title, html) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = html;
+        document.getElementById('modal-overlay').classList.add('open');
+      }
+
+      function closeModal() {
+        document.getElementById('modal-overlay').classList.remove('open');
+      }
+
+      function updateCompareBar() {
+        const bar = document.getElementById('compare-bar');
+        const count = document.getElementById('compare-count');
+        count.textContent = String(state.compareIds.length);
+        if (state.compareIds.length > 0) bar.classList.add('open');
+        else bar.classList.remove('open');
+      }
+
+      function toggleCompare(id) {
+        const idx = state.compareIds.indexOf(id);
+        if (idx >= 0) {
+          state.compareIds.splice(idx, 1);
+        } else {
+          if (state.compareIds.length >= 3) {
+            toast('Maximum 3 filaments dans le comparateur');
+            return;
+          }
+          state.compareIds.push(id);
+        }
+        updateCompareBar();
+        render();
+      }
+
+      function openCompareModal() {
+        const items = state.compareIds.map(id => DB.filaments.find(f => f.id === id)).filter(Boolean);
+        if (items.length < 2) {
+          toast('Sélectionnez au moins 2 filaments');
+          return;
+        }
+        const rows = [
+          ['Marque', f => f.brand],
+          ['Matière', f => f.material],
+          ['Difficulté', f => f.difficulty],
+          ['Enceinte fermée', f => f.enclosure ? 'Oui' : 'Non'],
+          ['Buse acier trempé', f => f.hardened ? 'Oui' : 'Non'],
+          ['Tenue thermique', f => f.hdt + ' °C'],
+          ['Buse', f => f.nozzle],
+          ['Plateau', f => f.bed],
+          ['Vitesse', f => f.speed],
+          ['Ventilation', f => f.cooling],
+          ['Séchage', f => f.drying],
+          ['Budget', f => f.budget]
+        ];
+        const html = '<div style="overflow-x:auto;"><table><thead><tr><th>Critère</th>' +
+          items.map(f => '<th>' + f.brand + ' ' + f.name + '</th>').join('') +
+          '</tr></thead><tbody>' +
+          rows.map(([label, fn]) => '<tr><td><strong>' + label + '</strong></td>' + items.map(f => '<td>' + fn(f) + '</td>').join('') + '</tr>').join('') +
+          '</tbody></table></div>';
+        openModal('Comparateur de filaments', html);
+      }
+
+      function openFilamentModal(id) {
+        const f = DB.filaments.find(x => x.id === id);
+        if (!f) return;
+        const html = `
+          <div class="badges">
+            <span class="badge badge-accent">${f.material}</span>
+            <span class="badge">${f.brand}</span>
+            <span class="badge">${f.difficulty}</span>
+            <span class="badge ${f.enclosure ? 'badge-warning' : 'badge-success'}">${f.enclosure ? 'Enceinte fermée' : 'Ouverte OK'}</span>
+            ${f.hardened ? '<span class="badge badge-danger">Buse acier trempé</span>' : ''}
+          </div>
+          <div class="specs-grid">
+            <div class="spec-box"><span>Température buse</span><strong>${f.nozzle}</strong></div>
+            <div class="spec-box"><span>Température plateau</span><strong>${f.bed}</strong></div>
+            <div class="spec-box"><span>Vitesse recommandée</span><strong>${f.speed}</strong></div>
+            <div class="spec-box"><span>Ventilation pièce</span><strong>${f.cooling}</strong></div>
+            <div class="spec-box"><span>Hauteur de couche</span><strong>${f.layer}</strong></div>
+            <div class="spec-box"><span>Remplissage conseillé</span><strong>${f.infill}</strong></div>
+            <div class="spec-box"><span>Périmètres / Parois</span><strong>${f.walls}</strong></div>
+            <div class="spec-box"><span>Séchage conseillé</span><strong>${f.drying}</strong></div>
+            <div class="spec-box"><span>Tenue thermique (HDT)</span><strong>${f.hdt} °C</strong></div>
+            <div class="spec-box"><span>Gamme de budget</span><strong>${f.budget}</strong></div>
+          </div>
+          <div class="card" style="background:var(--accent-soft);border-color:rgba(34,211,238,0.3);">
+            <strong>Notes pratiques (${f.brand}) :</strong>
+            <div style="font-size:13.5px;">${f.notes}</div>
+          </div>
+        `;
+        openModal(f.brand + ' — ' + f.name, html);
+      }
+
+      function openPrinterModal(id) {
+        const p = DB.printers.find(x => x.id === id);
+        if (!p) return;
+        const html = `
+          <div class="badges">
+            <span class="badge badge-accent">${p.tech}</span>
+            <span class="badge">${p.brand}</span>
+            <span class="badge">${p.usage}</span>
+            <span class="badge ${p.enclosure ? 'badge-success' : ''}">${p.enclosure ? 'Enceinte fermée' : 'Ouverte'}</span>
+          </div>
+          <div class="specs-grid">
+            <div class="spec-box"><span>Volume d’impression</span><strong>${p.volume}</strong></div>
+            <div class="spec-box"><span>Nivellement</span><strong>${p.leveling}</strong></div>
+            <div class="spec-box"><span>Buse / Source max</span><strong>${p.maxNozzle}</strong></div>
+            <div class="spec-box"><span>Plateau / Cuve max</span><strong>${p.maxBed}</strong></div>
+          </div>
+          <div class="card" style="background:var(--bg-elevated);">
+            <strong>Points clés :</strong>
+            <div style="font-size:13.5px;">${p.notes}</div>
+          </div>
+        `;
+        openModal(p.name, html);
+      }
+
+      /* =========================================================
+       * 4. RENDU DES VUES
+       * ========================================================= */
+      function renderNav() {
+        document.getElementById('desktop-nav').innerHTML = NAV.map(n =>
+          `<button type="button" class="nav-btn ${state.tab === n.id ? 'active' : ''}" onclick="window.fabTab('${n.id}')"><span>${n.icon}</span><span>${n.label}</span></button>`
+        ).join('');
+        document.getElementById('mobile-nav').innerHTML = NAV.map(n =>
+          `<button type="button" class="mobile-nav-btn ${state.tab === n.id ? 'active' : ''}" onclick="window.fabTab('${n.id}')"><span style="font-size:18px;">${n.icon}</span><span>${n.label}</span></button>`
+        ).join('');
+      }
+
+      function viewDashboard() {
+        const q = state.globalSearch.trim().toLowerCase();
+        let resultsHtml = '';
+        if (q.length >= 2) {
+          const fm = DB.filaments.filter(f => (f.name + ' ' + f.brand + ' ' + f.material + ' ' + f.notes).toLowerCase().includes(q));
+          const pm = DB.printers.filter(p => (p.name + ' ' + p.brand + ' ' + p.tech).toLowerCase().includes(q));
+          const sm = DB.slicers.filter(s => (s.name + ' ' + s.type + ' ' + s.badge).toLowerCase().includes(q));
+          const tm = DB.troubleshoot.filter(t => (t.title + ' ' + t.tags.join(' ')).toLowerCase().includes(q));
+          const total = fm.length + pm.length + sm.length + tm.length;
+          resultsHtml = `
+            <div class="card" style="margin-bottom:22px;border-color:var(--accent);">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>Résultats pour « ${state.globalSearch} » (${total})</strong>
+                <button type="button" class="btn btn-sm" onclick="window.fabClearSearch()">Effacer</button>
+              </div>
+              ${total === 0 ? '<div style="font-size:13px;color:var(--text-muted);">Aucun résultat trouvé. Essayez « Bambu », « ASA », « Warping » ou « Raise3D ».</div>' : `
+                <div class="grid grid-2">
+                  ${fm.slice(0, 6).map(f => `<button type="button" class="choice-btn" onclick="window.fabOpenFilament('${f.id}')"><span class="badge badge-accent">Filament</span> ${f.brand} ${f.name}</button>`).join('')}
+                  ${pm.slice(0, 6).map(p => `<button type="button" class="choice-btn" onclick="window.fabOpenPrinter('${p.id}')"><span class="badge">Imprimante</span> ${p.name}</button>`).join('')}
+                  ${sm.slice(0, 4).map(s => `<button type="button" class="choice-btn" onclick="window.fabOpenSlicer('${s.id}')"><span class="badge">Logiciel</span> ${s.name}</button>`).join('')}
+                  ${tm.slice(0, 4).map(t => `<button type="button" class="choice-btn" onclick="window.fabTab('troubleshoot')"><span class="badge badge-danger">Dépannage</span> ${t.title}</button>`).join('')}
+                </div>
+              `}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="hero">
+            <span class="hero-badge">Fab-Add • 100 % Hors-ligne</span>
+            <h2>Encyclopédie & Conseiller de Fabrication Additive</h2>
+            <p>Toutes les connaissances pour apprendre et maîtriser l’impression 3D : filaments multi-marques, imprimantes FDM/SLA/SLS, conseiller de paramétrage, guides slicers et dépannage.</p>
+            <input type="text" class="search-input" value="${state.globalSearch}" oninput="window.fabGlobalSearch(this.value)" placeholder="Rechercher un filament (ASA, PA6-CF), une imprimante (Raise3D, Form 4), un slicer ou un défaut..." />
+          </div>
+
+          ${resultsHtml}
+
+          <div class="grid grid-4" style="margin-bottom:22px;">
+            <div class="card stat-card" onclick="window.fabTab('filaments')">
+              <div class="stat-num">${DB.filaments.length}</div>
+              <div class="stat-label">Filaments & Marques</div>
+              <div class="stat-sub">PLA, PETG, ABS, ASA, TPU, PA, PC, PEEK…</div>
+            </div>
+            <div class="card stat-card" onclick="window.fabTab('printers')">
+              <div class="stat-num">${DB.printers.length}</div>
+              <div class="stat-label">Imprimantes 3D</div>
+              <div class="stat-sub">FDM, SLA/MSLA & SLS/MJF</div>
+            </div>
+            <div class="card stat-card" onclick="window.fabTab('slicers')">
+              <div class="stat-num">${DB.slicers.length}</div>
+              <div class="stat-label">Guides Logiciels</div>
+              <div class="stat-sub">Bambu Studio, Orca, ideaMaker, Cura…</div>
+            </div>
+            <div class="card stat-card" onclick="window.fabTab('troubleshoot')">
+              <div class="stat-num">${DB.troubleshoot.length}</div>
+              <div class="stat-label">Fiches Dépannage</div>
+              <div class="stat-sub">${state.favorites.length} favori(s) sauvegardé(s)</div>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <h3>Accès rapide</h3>
+              <p style="margin:0;font-size:13px;color:var(--text-muted);">Lancez l’assistant interactif pour trouver le filament idéal et ses paramètres exacts selon votre projet.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="btn btn-primary" onclick="window.fabTab('advisor')">✨ Ouvrir le Conseiller</button>
+                <button type="button" class="btn" onclick="window.fabTab('filaments')">🧵 Comparer les filaments</button>
+                <button type="button" class="btn" onclick="window.fabTab('troubleshoot')">🔧 Diagnostiquer un défaut</button>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Guides slicers populaires</h3>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                ${DB.slicers.slice(0, 5).map(s => `<button type="button" class="btn btn-sm" onclick="window.fabOpenSlicer('${s.id}')">${s.name}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function viewAdvisor() {
+        const a = state.advisor;
+        const goals = [
+          ['prototype', 'Prototype rapide'],
+          ['mechanical', 'Pièce mécanique'],
+          ['outdoor', 'Extérieur / UV'],
+          ['flexible', 'Pièce souple'],
+          ['hightemp', 'Haute température'],
+          ['deco', 'Esthétique / Déco'],
+          ['watertight', 'Étanchéité']
+        ];
+
+        const scored = DB.filaments.map(f => {
+          let score = 0;
+          if (f.tags.includes(a.goal)) score += 5;
+          if (!a.enclosure && f.enclosure) score -= 6;
+          if (!a.hardened && f.hardened) score -= 5;
+          if (a.budget !== 'Tous' && f.budget === a.budget) score += 2;
+          if (f.difficulty === 'Facile') score += 1;
+          return { f, score };
+        }).sort((x, y) => y.score - x.score);
+
+        const recs = scored.slice(0, 4).map(x => x.f);
+
+        return `
+          <div class="section-header">
+            <div>
+              <h2>Conseiller de Paramétrage & Filament</h2>
+              <p>Choisissez ce que vous voulez imprimer et vos contraintes machine pour obtenir les meilleurs filaments et réglages.</p>
+            </div>
+          </div>
+
+          <div class="advisor-layout">
+            <div class="card">
+              <h3>1. Que souhaitez-vous imprimer ?</h3>
+              <div class="choice-grid">
+                ${goals.map(([id, label]) => `<button type="button" class="choice-btn ${a.goal === id ? 'active' : ''}" onclick="window.fabAdv('goal','${id}')">${label}</button>`).join('')}
+              </div>
+
+              <h3 style="margin-top:8px;">2. Vos contraintes</h3>
+              <div class="toggle-row">
+                <span>Enceinte fermée disponible</span>
+                <button type="button" class="btn btn-sm ${a.enclosure ? 'btn-primary' : ''}" onclick="window.fabAdv('enclosure', ${!a.enclosure})">${a.enclosure ? 'Oui' : 'Non'}</button>
+              </div>
+              <div class="toggle-row">
+                <span>Buse acier trempé (CF/GF/Wood)</span>
+                <button type="button" class="btn btn-sm ${a.hardened ? 'btn-primary' : ''}" onclick="window.fabAdv('hardened', ${!a.hardened})">${a.hardened ? 'Oui' : 'Non'}</button>
+              </div>
+              <div>
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;font-weight:600;">Budget filament</div>
+                <select class="select-input" onchange="window.fabAdv('budget', this.value)">
+                  <option value="Tous" ${a.budget === 'Tous' ? 'selected' : ''}>Tous les budgets</option>
+                  <option value="Éco" ${a.budget === 'Éco' ? 'selected' : ''}>Éco</option>
+                  <option value="Moyen" ${a.budget === 'Moyen' ? 'selected' : ''}>Moyen</option>
+                  <option value="Élevé" ${a.budget === 'Élevé' ? 'selected' : ''}>Élevé (technique)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              ${recs.map((f, idx) => `
+                <div class="card" style="${idx === 0 ? 'border-color:var(--accent);' : ''}">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                    <div>
+                      <div class="badges" style="margin-bottom:6px;">
+                        ${idx === 0 ? '<span class="badge badge-accent">★ Top recommandation</span>' : '<span class="badge">Alternative</span>'}
+                        <span class="badge">${f.material}</span>
+                        <span class="badge">${f.brand}</span>
+                        <span class="badge ${f.enclosure ? 'badge-warning' : 'badge-success'}">${f.enclosure ? 'Enceinte fermée' : 'Ouverte OK'}</span>
+                      </div>
+                      <h3>${f.brand} — ${f.name}</h3>
+                    </div>
+                    <button type="button" class="btn btn-sm" onclick="window.fabOpenFilament('${f.id}')">Fiche complète</button>
+                  </div>
+                  <div class="specs-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));">
+                    <div class="spec-box"><span>Buse</span><strong>${f.nozzle}</strong></div>
+                    <div class="spec-box"><span>Plateau</span><strong>${f.bed}</strong></div>
+                    <div class="spec-box"><span>Vitesse</span><strong>${f.speed}</strong></div>
+                    <div class="spec-box"><span>Refroidissement</span><strong>${f.cooling}</strong></div>
+                    <div class="spec-box"><span>Couche</span><strong>${f.layer}</strong></div>
+                    <div class="spec-box"><span>Remplissage</span><strong>${f.infill}</strong></div>
+                    <div class="spec-box"><span>Périmètres</span><strong>${f.walls}</strong></div>
+                    <div class="spec-box"><span>Séchage</span><strong>${f.drying}</strong></div>
+                  </div>
+                  <div style="font-size:13px;color:var(--text-muted);">${f.notes}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function viewFilaments() {
+        const mats = ['Tous', ...new Set(DB.filaments.map(f => f.material))];
+        const brands = ['Tous', ...new Set(DB.filaments.map(f => f.brand))];
+        const fl = state.fFilter;
+        const list = DB.filaments.filter(f => {
+          if (fl.material !== 'Tous' && f.material !== fl.material) return false;
+          if (fl.brand !== 'Tous' && f.brand !== fl.brand) return false;
+          if (fl.difficulty !== 'Tous' && f.difficulty !== fl.difficulty) return false;
+          if (fl.enclosure === 'Oui' && !f.enclosure) return false;
+          if (fl.enclosure === 'Non' && f.enclosure) return false;
+          if (fl.search && !(f.name + ' ' + f.brand + ' ' + f.material).toLowerCase().includes(fl.search.toLowerCase())) return false;
+          return true;
+        });
+
+        return `
+          <div class="section-header">
+            <div>
+              <h2>Base de données Filaments</h2>
+              <p>${list.length} filament(s) affiché(s) sur ${DB.filaments.length} • Comparez jusqu’à 3 références côte à côte.</p>
+            </div>
+          </div>
+
+          <div class="filters-bar">
+            <input type="text" class="search-input" value="${fl.search}" oninput="window.fabFFilter('search', this.value)" placeholder="Rechercher nom ou marque..." />
+            <select class="select-input" onchange="window.fabFFilter('material', this.value)">
+              ${mats.map(m => `<option value="${m}" ${fl.material === m ? 'selected' : ''}>Matière : ${m}</option>`).join('')}
+            </select>
+            <select class="select-input" onchange="window.fabFFilter('brand', this.value)">
+              ${brands.map(b => `<option value="${b}" ${fl.brand === b ? 'selected' : ''}>Marque : ${b}</option>`).join('')}
+            </select>
+            <select class="select-input" onchange="window.fabFFilter('difficulty', this.value)">
+              ${['Tous', 'Facile', 'Intermédiaire', 'Avancé'].map(d => `<option value="${d}" ${fl.difficulty === d ? 'selected' : ''}>Difficulté : ${d}</option>`).join('')}
+            </select>
+            <select class="select-input" onchange="window.fabFFilter('enclosure', this.value)">
+              <option value="Tous" ${fl.enclosure === 'Tous' ? 'selected' : ''}>Enceinte : Toutes</option>
+              <option value="Oui" ${fl.enclosure === 'Oui' ? 'selected' : ''}>Fermée requise</option>
+              <option value="Non" ${fl.enclosure === 'Non' ? 'selected' : ''}>Ouverte OK</option>
+            </select>
+          </div>
+
+          <div class="grid grid-3">
+            ${list.map(f => {
+              const cmp = state.compareIds.includes(f.id);
+              const fav = isFav(f.id);
+              const easePct = f.difficulty === 'Facile' ? 92 : f.difficulty === 'Intermédiaire' ? 62 : 34;
+              const hdtPct = Math.min(100, Math.max(20, Math.round((f.hdt / 220) * 100)));
+              return `
+                <div class="card" style="${cmp ? 'border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);' : ''}">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                    <div>
+                      <div class="badges" style="margin-bottom:6px;">
+                        <span class="badge badge-accent">${f.material}</span>
+                        <span class="badge">${f.brand}</span>
+                      </div>
+                      <h3>${f.name}</h3>
+                    </div>
+                    <button type="button" class="fav-btn ${fav ? 'active' : ''}" onclick="window.fabFav('${f.id}','${f.brand} ${f.name}')" title="Favori">${fav ? '★' : '☆'}</button>
+                  </div>
+                  <div class="specs-grid">
+                    <div class="spec-box"><span>Buse</span><strong>${f.nozzle}</strong></div>
+                    <div class="spec-box"><span>Plateau</span><strong>${f.bed}</strong></div>
+                    <div class="spec-box"><span>Tenue therm.</span><strong>${f.hdt} °C</strong></div>
+                    <div class="spec-box"><span>Enceinte</span><strong>${f.enclosure ? 'Fermée' : 'Ouverte'}</strong></div>
+                  </div>
+                  <div class="meters">
+                    <div class="meter-row"><span>Facilité</span><div class="meter-track"><div class="meter-fill green" style="width:${easePct}%"></div></div></div>
+                    <div class="meter-row"><span>Thermique</span><div class="meter-track"><div class="meter-fill amber" style="width:${hdtPct}%"></div></div></div>
+                  </div>
+                  <div class="card-actions">
+                    <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="window.fabOpenFilament('${f.id}')">Fiche</button>
+                    <button type="button" class="btn btn-sm" onclick="window.fabCompare('${f.id}')">${cmp ? '✓ Comparé' : '+ Comparer'}</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function viewPrinters() {
+        const techs = ['Tous', ...new Set(DB.printers.map(p => p.tech))];
+        const brands = ['Tous', ...new Set(DB.printers.map(p => p.brand))];
+        const pl = state.pFilter;
+        const list = DB.printers.filter(p => {
+          if (pl.tech !== 'Tous' && p.tech !== pl.tech) return false;
+          if (pl.brand !== 'Tous' && p.brand !== pl.brand) return false;
+          if (pl.enclosure === 'Oui' && !p.enclosure) return false;
+          if (pl.enclosure === 'Non' && p.enclosure) return false;
+          if (pl.search && !(p.name + ' ' + p.brand + ' ' + p.tech).toLowerCase().includes(pl.search.toLowerCase())) return false;
+          return true;
+        });
+
+        return `
+          <div class="section-header">
+            <div>
+              <h2>Base de données Imprimantes 3D</h2>
+              <p>${list.length} imprimante(s) affichée(s) — FDM, SLA/MSLA (Résine), SLS & MJF (Poudre).</p>
+            </div>
+          </div>
+
+          <div class="filters-bar">
+            <input type="text" class="search-input" value="${pl.search}" oninput="window.fabPFilter('search', this.value)" placeholder="Rechercher modèle ou marque..." />
+            <select class="select-input" onchange="window.fabPFilter('tech', this.value)">
+              ${techs.map(t => `<option value="${t}" ${pl.tech === t ? 'selected' : ''}>Tech : ${t}</option>`).join('')}
+            </select>
+            <select class="select-input" onchange="window.fabPFilter('brand', this.value)">
+              ${brands.map(b => `<option value="${b}" ${pl.brand === b ? 'selected' : ''}>Marque : ${b}</option>`).join('')}
+            </select>
+            <select class="select-input" onchange="window.fabPFilter('enclosure', this.value)">
+              <option value="Tous" ${pl.enclosure === 'Tous' ? 'selected' : ''}>Enceinte : Toutes</option>
+              <option value="Oui" ${pl.enclosure === 'Oui' ? 'selected' : ''}>Fermée</option>
+              <option value="Non" ${pl.enclosure === 'Non' ? 'selected' : ''}>Ouverte</option>
+            </select>
+          </div>
+
+          <div class="grid grid-3">
+            ${list.map(p => {
+              const fav = isFav(p.id);
+              return `
+                <div class="card">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                    <div>
+                      <div class="badges" style="margin-bottom:6px;">
+                        <span class="badge badge-accent">${p.tech}</span>
+                        <span class="badge">${p.usage}</span>
+                      </div>
+                      <h3>${p.name}</h3>
+                    </div>
+                    <button type="button" class="fav-btn ${fav ? 'active' : ''}" onclick="window.fabFav('${p.id}','${p.name}')" title="Favori">${fav ? '★' : '☆'}</button>
+                  </div>
+                  <div class="specs-grid">
+                    <div class="spec-box"><span>Volume</span><strong>${p.volume}</strong></div>
+                    <div class="spec-box"><span>Buse max</span><strong>${p.maxNozzle}</strong></div>
+                  </div>
+                  <div style="font-size:12.5px;color:var(--text-muted);">${p.notes}</div>
+                  <div class="card-actions">
+                    <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="window.fabOpenPrinter('${p.id}')">Spécifications</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function viewSlicers() {
+        const s = DB.slicers.find(x => x.id === state.activeSlicerId) || DB.slicers[0];
+        const tabNames = Object.keys(s.tabs);
+        if (!tabNames.includes(state.activeSlicerTab)) state.activeSlicerTab = tabNames[0];
+        const tips = s.tabs[state.activeSlicerTab] || [];
+
+        return `
+          <div class="section-header">
+            <div>
+              <h2>Guides Logiciels & Slicers</h2>
+              <p>Paramètres clés, astuces de calibration et bonnes pratiques pour chaque logiciel.</p>
+            </div>
+          </div>
+
+          <div class="tabs-row">
+            ${DB.slicers.map(item => `<button type="button" class="tab-pill ${item.id === s.id ? 'active' : ''}" onclick="window.fabSelectSlicer('${item.id}')">${item.name}</button>`).join('')}
+          </div>
+
+          <div class="card">
+            <div class="badges">
+              <span class="badge badge-accent">${s.type}</span>
+              <span class="badge">${s.badge}</span>
+            </div>
+            <h3>${s.name}</h3>
+            <div class="tabs-row" style="margin-bottom:4px;">
+              ${tabNames.map(t => `<button type="button" class="btn btn-sm ${t === state.activeSlicerTab ? 'btn-primary' : ''}" onclick="window.fabSelectSlicerTab('${t}')">${t}</button>`).join('')}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${tips.map((tip, i) => `
+                <div style="display:flex;gap:10px;padding:12px;border-radius:10px;background:var(--bg-elevated);font-size:13.5px;">
+                  <strong style="color:var(--accent);">${i + 1}.</strong>
+                  <span>${tip}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function viewTroubleshoot() {
+        return `
+          <div class="section-header">
+            <div>
+              <h2>Dépannage & Diagnostic interactif</h2>
+              <p>Cochez les étapes effectuées (mémorisées automatiquement dans votre navigateur).</p>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            ${DB.troubleshoot.map(t => `
+              <div class="card">
+                <div class="badges">
+                  <span class="badge ${t.severity === 'Élevée' ? 'badge-danger' : t.severity === 'Moyenne' ? 'badge-warning' : 'badge-success'}">Gravité : ${t.severity}</span>
+                  ${t.tags.map(tag => `<span class="badge">${tag}</span>`).join('')}
+                </div>
+                <h3>${t.title}</h3>
+                <div style="font-size:13px;color:var(--text-muted);"><strong>Causes probables :</strong> ${t.causes.join(' ')}</div>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  ${t.steps.map((step, i) => {
+                    const key = t.id + '_' + i;
+                    const done = !!state.checkedTips[key];
+                    return `
+                      <label class="check-item ${done ? 'done' : ''}">
+                        <input type="checkbox" ${done ? 'checked' : ''} onchange="window.fabCheck('${key}')" />
+                        <span>${step}</span>
+                      </label>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function render() {
+        try {
+          renderNav();
+          const container = document.getElementById('app-content');
+          if (!container) return;
+          if (state.tab === 'dashboard') container.innerHTML = viewDashboard();
+          else if (state.tab === 'advisor') container.innerHTML = viewAdvisor();
+          else if (state.tab === 'filaments') container.innerHTML = viewFilaments();
+          else if (state.tab === 'printers') container.innerHTML = viewPrinters();
+          else if (state.tab === 'slicers') container.innerHTML = viewSlicers();
+          else if (state.tab === 'troubleshoot') container.innerHTML = viewTroubleshoot();
+          updateCompareBar();
+        } catch (err) {
+          const container = document.getElementById('app-content');
+          if (container) {
+            container.innerHTML = '<div class="card"><h3>Erreur d’affichage</h3><p>' + String(err) + '</p></div>';
+          }
+        }
+      }
+
+      /* =========================================================
+       * 5. HANDLERS GLOBAUX
+       * ========================================================= */
+      window.fabTab = function (tab) { state.tab = tab; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      window.fabGlobalSearch = function (val) { state.globalSearch = val; render(); };
+      window.fabClearSearch = function () { state.globalSearch = ''; render(); };
+      window.fabFav = toggleFav;
+      window.fabCompare = toggleCompare;
+      window.fabOpenFilament = openFilamentModal;
+      window.fabOpenPrinter = openPrinterModal;
+      window.fabFFilter = function (k, v) { state.fFilter[k] = v; render(); };
+      window.fabPFilter = function (k, v) { state.pFilter[k] = v; render(); };
+      window.fabAdv = function (k, v) { state.advisor[k] = v; render(); };
+      window.fabOpenSlicer = function (id) { state.activeSlicerId = id; state.activeSlicerTab = Object.keys((DB.slicers.find(s => s.id === id) || DB.slicers[0]).tabs)[0]; state.tab = 'slicers'; render(); };
+      window.fabSelectSlicer = function (id) { state.activeSlicerId = id; state.activeSlicerTab = Object.keys((DB.slicers.find(s => s.id === id) || DB.slicers[0]).tabs)[0]; render(); };
+      window.fabSelectSlicerTab = function (t) { state.activeSlicerTab = t; render(); };
+      window.fabCheck = function (key) {
+        state.checkedTips[key] = !state.checkedTips[key];
+        try { localStorage.setItem('fabadd_checks', JSON.stringify(state.checkedTips)); } catch (e) {}
+        render();
+      };
+
+      /* =========================================================
+       * 6. INITIALISATION SÉCURISÉE
+       * ========================================================= */
+      document.addEventListener('DOMContentLoaded', function () {
+        try {
+          initTheme();
+          document.getElementById('btn-theme-desktop').addEventListener('click', toggleTheme);
+          document.getElementById('btn-theme-mobile').addEventListener('click', toggleTheme);
+          document.getElementById('btn-export-desktop').addEventListener('click', exportJSON);
+          document.getElementById('btn-export-mobile').addEventListener('click', exportJSON);
+          document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+          document.getElementById('modal-overlay').addEventListener('click', function (e) {
+            if (e.target.id === 'modal-overlay') closeModal();
+          });
+          document.getElementById('btn-open-compare').addEventListener('click', openCompareModal);
+          document.getElementById('btn-clear-compare').addEventListener('click', function () {
+            state.compareIds = [];
+            render();
+          });
+          render();
+        } catch (err) {
+          document.body.innerHTML = '<div style="padding:24px;font-family:sans-serif;"><h2>Erreur de démarrage Fab-Add</h2><p>' + String(err) + '</p></div>';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
